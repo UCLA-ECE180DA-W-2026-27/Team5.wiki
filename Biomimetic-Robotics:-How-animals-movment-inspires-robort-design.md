@@ -164,3 +164,17 @@ Fish-inspired systems highlight deformation as a useful design resource. Bird-in
 Together, these examples support a shared principle: structure, actuation, and control should be developed as interacting parts of a system. The body can contribute to adaptation, while feedback handles adjustments that require measurement and decision-making.
 
 The lasting value of biomimetics is the set of functional principles it offers. These principles help engineers decide how to distribute work between materials, mechanisms, actuators, and control systems.
+
+# **References**
+
+Lauder, G. V., Anderson, E. J., Tangorra, J., and Madden, P. G. A. (2007). “Fish biorobotics: kinematics and hydrodynamics of self-propulsion.” Journal of Experimental Biology, 210, 2767–2780. [Article](https://doi.org/10.1242/jeb.000265)
+
+Tangorra, J., Phelan, C., Esposito, C., and Lauder, G. (2011). “Use of biorobotic models of highly deformable fins for studying the mechanics and control of fin forces in fishes.” [Publication record](https://pubmed.ncbi.nlm.nih.gov/21653544/)
+
+Roderick, W. R. T., Cutkosky, M. R., and Lentink, D. (2021). “Bird-inspired dynamic grasping and perching in arboreal environments.” Science Robotics, 6(61), eabj7562. [Article](https://doi.org/10.1126/scirobotics.abj7562)
+
+“Proprioceptive Actuator Design in the MIT Cheetah: Impact Mitigation and High-Bandwidth Physical Interaction for Dynamic Legged Robots.” [MIT publication record](https://dspace.mit.edu/entities/publication/8b15bcc8-c288-43aa-b923-69ce3c13b818)
+
+“Leveraging Morphological Computation for Controlling Soft Robots: Learning from Nature to Control Soft Robots.” [University of Cambridge publication record](https://www.repository.cam.ac.uk/items/155d3b13-1d8b-47a7-8d86-f1f4764f326e)
+
+“Soft Robotics: New Perspectives for Robot Bodyware and Control.” (2014). Frontiers in Bioengineering and Biotechnology. [Article](https://doi.org/10.3389/fbioe.2014.00003)

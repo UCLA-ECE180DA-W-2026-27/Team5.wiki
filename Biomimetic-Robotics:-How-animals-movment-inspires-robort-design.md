@@ -165,7 +165,7 @@ Together, these examples support a shared principle: structure, actuation, and c
 
 The lasting value of biomimetics is the set of functional principles it offers. These principles help engineers decide how to distribute work between materials, mechanisms, actuators, and control systems.
 
-# **References**
+# **8. References**
 
 1. Lauder, G. V., Anderson, E. J., Tangorra, J., and Madden, P. G. A. (2007). “Fish biorobotics: kinematics and hydrodynamics of self-propulsion.” Journal of Experimental Biology, 210, 2767–2780. [Article](https://doi.org/10.1242/jeb.000265)
 

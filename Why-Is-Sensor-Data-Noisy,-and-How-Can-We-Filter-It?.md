@@ -165,8 +165,7 @@ The best filtering method depends on the characteristics of the noise and the re
 | Median | Rejects isolated spikes | Can remove brief real events | Distance sensors with occasional invalid readings |
 
 Figure 1 compares simulated noisy distance measurements with two filtering approaches.
-
-**[Insert Figure 1: Raw Sensor Readings Compared with Filtered Measurements]**
+<img width="1750" height="1050" alt="sensor_noise_filter_comparison" src="https://github.com/user-attachments/assets/c7eaa9d1-4923-4dc5-82d0-0ac0b1a005b8" />
 
 *Fig. 1. Illustrative simulation of a distance signal containing random noise and occasional spikes. A moving average reduces small fluctuations, while a median filter helps reject isolated outliers. The two examples use different window configurations, so the figure demonstrates their behavior rather than a controlled performance ranking.*
 

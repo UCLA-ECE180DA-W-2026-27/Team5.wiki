@@ -82,10 +82,10 @@ For example, suppose a distance sensor returns the following measurements:
 
 The average is:
 
-\[
+$$
 y=\frac{20.1+19.8+20.4+19.9+20.2}{5}
 =20.08\text{ cm}
-\]
+$$
 
 Instead of using one potentially inaccurate measurement, the system uses the average of five readings.
 
@@ -99,9 +99,9 @@ An exponential moving average (EMA) filter is another popular choice for embedde
 
 Unlike a simple moving average, which stores or processes multiple previous samples, an EMA filter updates its output using only the latest measurement and the previous filtered value:
 
-\[
+$$
 y[n]=\alpha x[n]+(1-\alpha)y[n-1]
-\]
+$$
 
 where \(0<\alpha\leq1\) controls how strongly the filter responds to new measurements.
 
@@ -109,9 +109,9 @@ A larger value of \(\alpha\) gives more weight to the newest measurement, produc
 
 For example, if the previous filtered distance is 20 cm, the new measurement is 24 cm, and \(\alpha=0.2\), then:
 
-\[
+$$
 y[n]=0.2(24)+0.8(20)=20.8\text{ cm}
-\]
+$$
 
 Instead of immediately jumping from 20 cm to 24 cm, the filtered measurement increases gradually.
 
@@ -135,10 +135,10 @@ Most readings are close to 20 cm, but one measurement is 85 cm.
 
 The average is:
 
-\[
+$$
 \frac{20.1+20.2+85.0+19.9+20.0}{5}
 =33.04\text{ cm}
-\]
+$$
 
 This result is far from the typical measurements.
 

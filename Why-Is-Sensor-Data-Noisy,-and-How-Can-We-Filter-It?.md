@@ -64,9 +64,9 @@ A moving average filter replaces the current measurement with the average of sev
 
 For a window containing \(N\) samples, the filter is defined as:
 
-\[
+$$
 y[n] = \frac{1}{N}\sum_{k=0}^{N-1}x[n-k]
-\]
+$$
 
 where \(y[n]\) is the filtered output and \(N\) is the number of samples used.
 

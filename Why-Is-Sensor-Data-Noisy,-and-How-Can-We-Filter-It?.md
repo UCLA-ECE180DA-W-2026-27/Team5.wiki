@@ -127,9 +127,9 @@ Instead of averaging measurements, the median filter sorts a group of samples an
 
 Consider these distance measurements:
 
-\[
+$$
 [20.1,\ 20.2,\ 85.0,\ 19.9,\ 20.0]
-\]
+$$
 
 Most readings are close to 20 cm, but one measurement is 85 cm.
 
@@ -144,9 +144,9 @@ This result is far from the typical measurements.
 
 However, sorting the values gives:
 
-\[
+$$
 [19.9,\ 20.0,\ 20.1,\ 20.2,\ 85.0]
-\]
+$$
 
 The median is 20.1 cm, which is much more representative of the surrounding readings.
 

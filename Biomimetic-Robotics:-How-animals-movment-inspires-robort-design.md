@@ -1,180 +1,91 @@
-# ****1. Introduction****
+## 1. Introduction
 
-Fish move through water using flexible bodies and fins. Birds grasp branches with jointed toes and remain balanced after landing. Four-legged animals coordinate their limbs while responding to changes in the ground. These movements provide useful examples of how a body can work with its surroundings.
+A bluegill sunfish can produce forward thrust on both halves of a fin stroke, even when the fin reverses direction [1]. Watching only the base of the fin makes this surprising. Watching the whole fin gives a better clue: its rays bend, its surface changes shape, and it meets the water at a different angle as the stroke unfolds. The motion of the motor or muscle tells only part of the story.
 
-Studying animal movement encourages engineers to consider a broader role for a robot’s physical structure. The body can influence how forces are transmitted, how contact occurs, and how movement responds to external conditions. Its contribution goes beyond supporting motors and sensors.
+Animal movement offers engineers a way to think about how a robot's body contributes to its behavior. A fin can bend in response to water, a foot can wrap around a branch on contact, and a running leg can yield when it hits the ground. In each case, the physical response changes what a motor must do and what a controller must measure.
 
-The central argument of this article is that biological inspiration encourages the joint design of structure, actuation, and control. Materials and body shape can contribute to adaptation, actuator arrangements can coordinate forces, and feedback can work with the body’s physical responses.
+This article examines fish-inspired swimming, bird-inspired perching, and quadruped running through three related elements: **structure, actuation, and control**. Together, these examples show why choosing a material, placing a motor, or routing a tendon can matter as much as choosing a control algorithm.
 
-This article examines these ideas through fish-inspired swimming, bird-inspired grasping, and quadruped movement. The purpose is to explain the design principles that these biological examples reveal and how those principles influence robotics.
+## 2. Three Elements of Robot Movement
 
-# ****2. Understanding Biological Influence Through Three Elements****
+### 2.1 Structure: How does the body respond to a load?
 
-**2.1 Structure: The Body Contributes to Behavior**
+Structure includes a robot's shape, materials, joints, and distribution of mass. One useful property is *compliance*: how readily a part bends or yields when a force is applied. For example, a flexible fin changes shape as water pushes against it. Its tip can move even when the position of its base stays the same [1], [2].
 
-Structure includes shape, materials, joint arrangement, and mass distribution. These properties influence what happens when a robot moves or makes contact with its environment.
+### 2.2 Actuation: How does force reach the environment?
 
-Animal movement draws attention to the functional value of deformation. A flexible part changes shape under force, and this change can contribute to the task. This encourages engineers to consider when flexibility is useful and where rigidity is still necessary.
+Actuation supplies the force needed for movement. What that force accomplishes depends on the mechanism between the actuator and the environment. A cable crossing several toe joints, for example, can curl several segments with one pull. If one segment touches a branch first, the others can continue closing around it. The route of the cable helps determine the shape of the grasp [3].
 
-The resulting design perspective treats material properties as part of the robot’s behavior. Shape and stiffness deserve consideration alongside software and electronics.
+### 2.3 Control: What still needs to be measured?
 
-**2.2 Actuation: How Forces Are Distributed**
+Control uses information to decide what to do next. A foot can wrap around a branch through its mechanics, but closing the toes does not tell the robot whether its body is tipping. That requires feedback. The idea that the body and its surroundings can perform some of the work otherwise left to a controller is called *morphological computation* [4].
 
-Actuation provides the forces required for movement. In animals, muscles work through structures such as tendons and joints. This makes the transmission of force an important part of the biological example.
+Figure 1 shows why the three elements belong in the same design discussion. If an engineer changes a fin's stiffness, the same motor command can produce a different shape. The controller may then need a different command to produce the original swimming force.
 
-For robotics, the lesson is that actuator performance depends on the surrounding mechanism. Motor placement, mechanical coupling, and elastic components affect how force reaches the environment.
+![Diagram linking structure, actuation, and control to robot movement and interaction.](https://github.com/user-attachments/assets/88d77280-65db-4697-a118-ebafa6e0437e)
 
-Biological inspiration therefore encourages engineers to evaluate the complete path from actuator to contact surface, rather than judging a motor only by its maximum force or torque.
+*Fig. 1. Structure, actuation, and control in biomimetic robotics. The two-way arrows show that a choice in one area can change what the other two must do. For a discussion of the relationship between body mechanics and control, see [4].*
 
-**2.3 Control: Sharing Work Between Mechanics and Feedback**
+## 3. Fish: Why the Same Stroke Can Produce a Different Force
 
-Control coordinates movement and uses information to respond to changing conditions. However, some responses can also emerge directly from the physical structure.
+A fish fin is a membrane supported by slender rays. Moving the base of a ray does not fix the position of its tip. Water pushes against the membrane, and the ray bends under that load. As Figure 2 illustrates, a stiffer ray stays closer to its original shape, while a more flexible ray presents a different surface angle to the water. This matters because force has a direction: changing that angle can change how much of the force acts forward as *thrust* and how much acts vertically as *lift* [2], [5].
 
-A compliant mechanism may adjust its shape during contact without a separate command for every joint. This relates to morphological computation, the idea that body properties can perform part of the work otherwise handled through active control. [5]
+![Comparison of a stiffer fin and a more flexible fin bending under water loading.](https://github.com/user-attachments/assets/65958ba2-0fba-4296-97de-d872dc46f193)
 
-The practical influence is a broader control question: which responses should come from the mechanism, and which require sensing and feedback? The answer depends on the task.
+*Fig. 2. Fin bending under hydrodynamic loading. With the base fixed, the stiffer fin on the left shows little deflection. The more flexible fin on the right bends farther. The drawing illustrates the mechanism; the measured effects on thrust and lift are reported in [2], [5].*
 
-<img width="1024" height="572" alt="image" src="https://github.com/user-attachments/assets/88d77280-65db-4697-a118-ebafa6e0437e" />
+In one experiment, researchers tested **seven fin-stiffness configurations** at flapping frequencies of **0.5–2.0 Hz** and water speeds of **0–0.27 m/s**. They recorded fin motion in three dimensions and measured thrust and lift. Stiffer rays generally produced a larger combined force under the tested conditions, but the two force components did not increase in the same proportion [2], [5].
 
-# ****3. Fish-Inspired Robotics: Deformation as a Design Resource****
+For a swimming robot, the useful question is therefore more specific than “Which fin produces the most force?” A robot trying to swim straight needs forward thrust; additional lift may move it off course. Comparing fins at the same stroke and water speed lets an engineer see what stiffness contributes before trying to correct the motion by changing the motor command.
 
-Fish-inspired robotics highlights how useful movement can emerge from the interaction between a flexible body and a fluid environment.
+## 4. Birds: How Landing Helps Close a Grasp
 
-**3.1 Influence on Structure**
+Birds can land on branches of different diameters without placing every toe at a predetermined angle. One useful feature to borrow is the way several joints share a pull while settling into different positions. A mechanism with fewer independent drives than movable joints is called *underactuated*. In a robotic foot, this allows the shape of the branch to help determine the final shape of the grasp [3].
 
-Fish fins draw attention to stiffness as a functional design parameter. Their shape changes under loading, affecting their interaction with water. Research using robotic fins shows that changing stiffness can alter the magnitude and direction of the resulting forces. [1, 2]
+The bird-inspired perching robot SNAG uses a tendon-like line routed around the ankle. At touchdown, the leg bends under the landing load. That motion tensions the line and draws the toes around the perch. Some of the energy the leg must absorb on landing therefore also helps it grip. The researchers reported that the grasp wrapped around irregular objects in **less than 50 ms** [3]. This is the time needed to close the grasp, not the time needed to balance the whole robot.
 
-This encourages engineers to treat deformation as something that can be selected and used. A fin’s outline alone is insufficient to explain its behavior; the way it bends also matters.
+![Comparison of a bird foot and a mechanical gripper, showing how tendons or cables transmit force to the toes.](https://github.com/user-attachments/assets/74767979-21c3-497e-8ce1-89406e627ff0)
 
-The broader influence is a shift toward designing structures for their response during operation. A component’s unloaded shape is only part of its design.
+*Fig. 3. Biological and mechanical approaches to gripping a perch. On the bird side, (a) shows contact with the branch, (b) illustrates tendon movement near a joint, and (c) traces the tendon to the rear toe. On the robot side, (d) shows a spring mechanism, (e) a locking brake, (f) a cable drum and tensioning unit, and (g) a cable-driven toe with contact pads. For the SNAG perching study discussed in the text, see [3].*
 
-<img width="1024" height="572" alt="image" src="https://github.com/user-attachments/assets/65958ba2-0fba-4296-97de-d872dc46f193" />
+To read Figure 3, follow the tendon on the left and the cable on the right. In both cases, a pull applied away from the branch reaches the points where the toes make contact. Gripping and balancing, however, remain different tasks. On SNAG, once the toes have closed, the ankle locks and an accelerometer on the foot triggers a balancing routine [3]. The mechanism handles the rapid first contact; feedback helps steady the body afterward.
 
-**3.2 Influence on Actuation**
+## 5. Quadrupeds: Why a Running Leg Must Also Yield
 
-Swimming also illustrates the importance of coordinated motion. The timing and size of movements interact with the mechanical properties of the body and fins. [1, 2]
+A running leg has two different jobs within one stride. During *swing*, the foot moves toward its next foothold. During *stance*, it supports the body and pushes against the ground. Placing a heavy motor closer to the body reduces the inertia of the swinging leg: less mass sits far from the joint, where it is hardest to accelerate. At touchdown, the problem changes. The ground now pushes back on the foot, and the transmission affects how easily that force can move the leg [6].
 
-For robot design, this means that an actuator cannot be evaluated independently of the structure it moves. The same input may produce different motion when stiffness or loading changes.
+The MIT Cheetah used a motor that produced high torque for its mass, paired with a **5.8:1 gear reduction** [6]. A larger reduction could multiply the torque of a smaller motor, but it would also make the motor harder to turn by pushing on the foot. In an ideal gearbox, the motor rotor's inertia as felt at the joint grows with the **square** of the reduction ratio. The relatively low ratio allowed the leg to yield more readily at impact. The controller could then regulate motor current to adjust joint torque and, through the leg geometry, the force at the foot [6].
 
-A useful engineering lesson is to select actuation and structural properties together. Increasing motor power alone may not address a mismatch between the driven movement and the way the structure deforms.
+![Quadruped diagram showing the center of mass, swinging legs, and upward ground reaction forces at the supporting feet.](https://github.com/user-attachments/assets/7b2d6d0a-adbc-4357-92e5-0accb5d6cef1)
 
-**3.3 Influence on Control**
+*Fig. 4. Forces during quadruped movement. CoM marks the center of mass. The downward arrow represents the robot's weight, and the upward arrows at the supporting feet show the vertical components of the ground reaction forces. Curved arrows indicate leg swing. For the MIT Cheetah force-control experiments, see [6].*
 
-Fish-inspired movement encourages control methods that account for interaction with the environment. The shape produced during motion depends on both the commanded input and the forces from the water.
+In bounding tests, the researchers reported foot contacts as short as **85 ms** and peak forces above **450 N** [6]. Figure 4 helps explain why these measurements matter. The curved arrows describe where a leg is moving, while the arrows at the ground describe how the body is being supported. A foot can reach the intended position and still push too hard or too little during its brief contact with the ground.
 
-Feedback can adjust the movement, while the flexible structure contributes continuously through its physical response. This makes material selection relevant to the control problem itself.
+## 6. What Transfers Beyond an Animal-Shaped Robot?
 
-The central lesson from fish-inspired robotics is that deformation can help produce useful forces. Its benefit depends on matching flexibility, actuation, and operating conditions. Flexibility should therefore be evaluated as part of the movement system rather than assumed to be beneficial by itself.
+The three examples suggest a practical design question: **which response should happen immediately through the body, and which should depend on a measurement?** Water bends a fin throughout its stroke. A landing load starts to close a perching foot before a controller needs to estimate the branch diameter. A running leg yields at impact while its motors regulate the push that follows. In each case, the physical design changes the task left to the controller [2]–[6].
 
-# ****4. Bird-Inspired Robotics: Adaptation Through Mechanical Coupling****
+Each choice also has a cost. A flexible fin changes shape with water speed, so a stroke tested in still water may produce a different force in a current [2], [5]. Coupled toes can conform to a branch, but their angles cannot all be set independently [3]. A low gear ratio helps the ground move a running leg, but the motor must supply more of the joint torque itself [6]. Soft robots show the same trade-off more generally: a body that adapts readily to contact can also be harder to model and position precisely [4], [7].
 
-Bird-inspired grasping highlights how a mechanism can accommodate contact without independently controlling every movable part.
+These trade-offs suggest how to test a borrowed idea. For a swimming surface, compare forward thrust at the same stroke and flow speed. For a gripper, compare how well it holds objects of different diameters using the same closing command. For a running leg, measure the force during stance as well as the final foot position. None of these tests requires the machine to resemble the animal. Each asks whether a particular biological principle improves the function that matters.
 
-**4.1 Influence on Structure**
+## 7. Conclusion
 
-Jointed toes, contact pads, and claws provide complementary ways to engage a branch. Bird-inspired robotic feet use coupled joints that allow the grasp to conform to a surface. [3]
+Fish fins, bird feet, and running legs each reveal something a motor specification alone cannot predict: the direction of a force, the shape of a grasp, or the response to an impact. Their value to robot design lies in these relationships. Once engineers understand which response the body can supply, they can choose an actuator to support it and use feedback for the adjustments that still require information.
 
-The structural lesson is that adaptation can be built into a mechanism. This principle is relevant to grasping tasks where contact shape varies.
+## 8. References
 
-**4.2 Influence on Actuation**
+[1] G. V. Lauder, E. J. Anderson, J. Tangorra, and P. G. A. Madden, “Fish biorobotics: Kinematics and hydrodynamics of self-propulsion,” *Journal of Experimental Biology*, vol. 210, no. 16, pp. 2767–2780, 2007. [DOI](https://doi.org/10.1242/jeb.000265)
 
-Tendon-driven arrangements transmit force across several joints. Springs and locking mechanisms can support rapid grasping and help maintain contact. Bird-inspired perching research also demonstrates the conversion of landing impact into grasping force. [3]
+[2] J. Tangorra, C. Phelan, C. Esposito, and G. Lauder, “Use of biorobotic models of highly deformable fins for studying the mechanics and control of fin forces in fishes,” *Integrative and Comparative Biology*, vol. 51, no. 1, pp. 176–189, 2011. [Publisher](https://academic.oup.com/icb/article/51/1/176/639462)
 
-This broadens the role of actuation: performance depends on how the mechanism transfers, stores, and uses energy, as well as on the motor.
+[3] W. R. T. Roderick, M. R. Cutkosky, and D. Lentink, “Bird-inspired dynamic grasping and perching in arboreal environments,” *Science Robotics*, vol. 6, no. 61, Art. no. eabj7562, 2021. [DOI](https://doi.org/10.1126/scirobotics.abj7562)
 
-<img width="1024" height="572" alt="image" src="https://github.com/user-attachments/assets/74767979-21c3-497e-8ce1-89406e627ff0" />
+[4] H. Hauser, T. Nanayakkara, and F. Forni, “Leveraging morphological computation for controlling soft robots: Learning from nature to control soft robots,” *IEEE Control Systems Magazine*, vol. 43, no. 3, pp. 114–129, 2023. [DOI](https://doi.org/10.1109/MCS.2023.3253422)
 
-**4.3 Influence on Control**
+[5] J. L. Tangorra, G. V. Lauder, I. W. Hunter, R. Mittal, P. G. A. Madden, and M. Bozkurttas, “The effect of fin ray flexural rigidity on the propulsive forces generated by a biorobotic fish pectoral fin,” *Journal of Experimental Biology*, vol. 213, no. 23, pp. 4043–4054, 2010. [DOI](https://doi.org/10.1242/jeb.048017)
 
-Establishing a grip and maintaining balance require different responses. A mechanism can react to contact, while sensor feedback supports subsequent posture adjustments. [3]
+[6] P. M. Wensing, A. Wang, S. Seok, D. Otten, J. H. Lang, and S. Kim, “Proprioceptive actuator design in the MIT Cheetah: Impact mitigation and high-bandwidth physical interaction for dynamic legged robots,” *IEEE Transactions on Robotics*, vol. 33, no. 3, pp. 509–522, 2017. [DOI](https://doi.org/10.1109/TRO.2016.2640183)
 
-The influence on robotics is a division of work between mechanical adaptation and active control. A carefully selected physical response can reduce the number of adjustments that must be commanded individually.
-
-# **5. Quadruped Robotics: Contact as Part of Movement**
-
-Four-legged movement highlights the connection between body support, limb motion, and forces exchanged with the ground.
-
-**5.1 Influence on Structure**
-
-Leg geometry determines where the feet can reach and how forces are transmitted to the body. Mass distribution also affects how easily the limbs can accelerate.
-
-MIT Cheetah research illustrates the importance of keeping moving-leg inertia low through actuator placement. [4] This supports a broader design lesson: the location of a component can be as important as its individual performance.
-
-Animal-inspired movement therefore encourages engineers to consider the body as a connected mechanical system. Improving one component does not automatically improve the whole robot if its weight or placement makes movement more difficult.
-
-**5.2 Influence on Actuation**
-
-Legged robots must repeatedly make and break contact with the ground. Their actuators need to support loads while responding to changing interaction forces.
-
-Research on the MIT Cheetah connects actuator design, including motor selection and transmission ratio, with responsive force control. [4] This shows why actuator quality cannot be described by output torque alone.
-
-The engineering influence is greater attention to how an actuator behaves during contact. A suitable system must both generate movement and manage the forces associated with that movement.
-
-**5.3 Influence on Control**
-
-A gait coordinates which legs support the body and which move toward new contact positions. Successful movement also depends on responding to changes in posture and support.
-
-This encourages a view of motion control that includes interaction with the ground. Following joint positions is one part of the task; maintaining useful support and contact is another.
-
-The lesson extends to robot design more generally: when a task involves physical interaction, desired motion and contact forces should be considered together. Biological movement provides a useful example of how tightly these concerns are connected.
-<img width="1024" height="572" alt="image" src="https://github.com/user-attachments/assets/7b2d6d0a-adbc-4357-92e5-0accb5d6cef1" />
-
-# **6. Broader Effects on Robot Design**
-
-**6.1 Encouraging Joint Design of Body and Controller**
-
-Across these examples, changing the structure changes the control problem. Fin stiffness influences swimming forces, joint coupling influences grasping, and limb mass influences movement.
-
-This supports an approach in which the body, actuators, and controller are developed together. A control difficulty may sometimes be reduced by changing the mechanism. Similarly, feedback may compensate for limits that cannot be addressed through mechanics alone.
-
-The broader contribution of biomimetics is to make these relationships more visible. It encourages engineers to look for solutions across the physical and computational parts of a robot.
-
-**6.2 Expanding Where Adaptation Can Occur**
-
-Biological inspiration also expands the possible sources of adaptation. A robot can respond through software, but it can also respond through deformation, coupling, and contact mechanics.
-
-This is particularly useful when interactions are difficult to predict in detail. A mechanism that accommodates small variations may reduce the need to measure and command every change.
-
-However, physical adaptation has limits. A compliant structure may make precise positioning harder, and coupled joints may restrict independent movement. Research in soft robotics emphasizes both the opportunities of compliant bodies and the difficulties they create for modeling and control. [5, 6]
-
-The useful principle is to place adaptation where it best supports the task.
-
-**6.3 Transferring Principles Beyond Animal-Shaped Robots**
-
-The ideas discussed here do not require a complete animal-shaped machine. A gripper can use coupled joints without resembling a bird. A moving surface can use carefully selected flexibility without being part of a fish-shaped robot.
-
-This distinction makes biological inspiration useful beyond direct animal imitation. What transfers is a relationship between physical properties and function.
-
-For engineers, the important question is which relationship is relevant to the problem. Copying additional biological details is valuable only when those details contribute to the intended function.
-
-**6.4 Recognizing the Limits of Biological Inspiration**
-
-Biological mechanisms do not automatically provide the best solution for every engineering task. Animals and robots operate under different constraints, and manufactured materials and actuators have their own limitations.
-
-A useful biological feature may also depend on other features that are difficult to reproduce. Simplifying the system can change how the mechanism behaves.
-
-Therefore, claims about the value of a biomimetic feature should be tested against an appropriate alternative. The comparison should identify both its advantages and its costs. Biological inspiration provides a reason to investigate a design, while evidence determines whether it is useful.
-
-# **7. Conclusion**
-
-Animal movement influences robotics by revealing how physical structure contributes to behavior.
-
-Fish-inspired systems highlight deformation as a useful design resource. Bird-inspired grasping demonstrates how mechanical coupling can support adaptation. Quadruped movement emphasizes the importance of treating contact forces and motion as connected design concerns.
-
-Together, these examples support a shared principle: structure, actuation, and control should be developed as interacting parts of a system. The body can contribute to adaptation, while feedback handles adjustments that require measurement and decision-making.
-
-The lasting value of biomimetics is the set of functional principles it offers. These principles help engineers decide how to distribute work between materials, mechanisms, actuators, and control systems.
-
-# **8. References**
-
-1. Lauder, G. V., Anderson, E. J., Tangorra, J., and Madden, P. G. A. (2007). “Fish biorobotics: kinematics and hydrodynamics of self-propulsion.” Journal of Experimental Biology, 210, 2767–2780. [Article](https://doi.org/10.1242/jeb.000265)
-
-2. Tangorra, J., Phelan, C., Esposito, C., and Lauder, G. (2011). “Use of biorobotic models of highly deformable fins for studying the mechanics and control of fin forces in fishes.” [Publication record](https://pubmed.ncbi.nlm.nih.gov/21653544/)
-
-3. Roderick, W. R. T., Cutkosky, M. R., and Lentink, D. (2021). “Bird-inspired dynamic grasping and perching in arboreal environments.” Science Robotics, 6(61), eabj7562. [Article](https://doi.org/10.1126/scirobotics.abj7562)
-
-4. “Proprioceptive Actuator Design in the MIT Cheetah: Impact Mitigation and High-Bandwidth Physical Interaction for Dynamic Legged Robots.” [MIT publication record](https://dspace.mit.edu/entities/publication/8b15bcc8-c288-43aa-b923-69ce3c13b818)
-
-5. “Leveraging Morphological Computation for Controlling Soft Robots: Learning from Nature to Control Soft Robots.” [University of Cambridge publication record](https://www.repository.cam.ac.uk/items/155d3b13-1d8b-47a7-8d86-f1f4764f326e)
-
-6. “Soft Robotics: New Perspectives for Robot Bodyware and Control.” (2014). Frontiers in Bioengineering and Biotechnology. [Article](https://doi.org/10.3389/fbioe.2014.00003)
+[7] C. Laschi and M. Cianchetti, “Soft robotics: New perspectives for robot bodyware and control,” *Frontiers in Bioengineering and Biotechnology*, vol. 2, Art. no. 3, 2014. [DOI](https://doi.org/10.3389/fbioe.2014.00003)

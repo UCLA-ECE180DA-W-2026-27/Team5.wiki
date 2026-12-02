@@ -24,7 +24,7 @@ Figure 1 connects the three elements. Consider what happens if an engineer repla
 
 ![Diagram connecting structure, actuation, and control in robot movement.](https://github.com/user-attachments/assets/88d77280-65db-4697-a118-ebafa6e0437e)
 
-*Fig. 1. Structure, actuation, and control in biomimetic robotics. The two-way arrows show that a design choice in one area can change what the other two must do. For the relationship between body mechanics and control, see [4].*
+*Fig. 1. Structure, actuation, and control in biomimetic robotics. The two-way arrows show that a design choice in one area can change what the other two must do. For the relationship between body mechanics and control, see [4]. Illustration generated with Google Gemini.*
 
 ## 3. Fish: Why the Same Stroke Can Produce a Different Force
 
@@ -33,7 +33,7 @@ A fish fin is a membrane supported by slender rays. When a ray moves at its base
 ![Two fins on fixed bases under hydrodynamic loading. The stiffer fin on the left shows small deflection, while the flexible fin on the right shows larger deflection.](https://github.com/user-attachments/assets/2ad31f58-e564-4c1a-a855-d707af72e390)
 
 
-*Fig. 2. Effect of fin stiffness under comparable hydrodynamic loading. The blue arrows indicate the direction of loading. The stiffer fin on the left bends less than the flexible fin on the right. The drawing illustrates the difference in bending; experimental measurements of fin motion and force are reported in [2], [5].*
+*Fig. 2. Effect of fin stiffness under comparable hydrodynamic loading. The blue arrows indicate the direction of loading. The stiffer fin on the left bends less than the flexible fin on the right. The drawing illustrates the difference in bending; experimental measurements of fin motion and force are reported in [2], [5]. Illustration generated with Google Gemini.*
 
 In one experiment, researchers tested **seven fin-stiffness configurations**. They moved the fins at **0.5–2.0 Hz**, varied water speed from **0 to 0.27 m/s**, recorded fin motion in three dimensions, and measured thrust and lift. Stiffer rays generally produced a larger combined force under the tested conditions, but the forward component, *thrust*, and the vertical component, *lift*, did not increase in the same proportion [2], [5].
 
@@ -47,7 +47,7 @@ Figure 3 compares two ways of carrying a pulling force to a contact surface. On 
 
 ![A biological bird foot gripping a branch beside a cable-driven robotic gripper holding a bar. Orange lines show the tendon and cable paths.](https://github.com/user-attachments/assets/857e55ab-71fd-4afe-8a7f-243f66dcedc1)
 
-*Fig. 3. Tendon-driven and cable-driven grasping. On the bird foot, (a) identifies contact with the branch, (b) a tendon at a joint, and (c) the tendon leading toward the rear toe. On the gripper, (d) identifies the spring mechanism, (e) the locking brake, (f) the cable drum and tensioning unit, and (g) a cable-driven toe with contact pads. The gripper is a general schematic, not an exact drawing of the SNAG robot studied in [3].*
+*Fig. 3. Tendon-driven and cable-driven grasping. On the bird foot, (a) identifies contact with the branch, (b) a tendon at a joint, and (c) the tendon leading toward the rear toe. On the gripper, (d) identifies the spring mechanism, (e) the locking brake, (f) the cable drum and tensioning unit, and (g) a cable-driven toe with contact pads. The gripper is a general schematic, not an exact drawing of the SNAG robot studied in [3]. Illustration generated with Google Gemini.*
 
 The bird-inspired perching robot SNAG illustrates how this principle can be used during landing. A tendon-like line is routed around the ankle. When the leg bends at touchdown, that motion tensions the line and draws the toes around the perch. Some of the energy the robot must absorb on landing therefore helps it grip. The researchers reported that the grasp wrapped around irregular objects in **less than 50 ms** [3].
 
@@ -61,7 +61,7 @@ The MIT Cheetah used a motor that produced high torque for its mass, paired with
 
 ![Quadruped diagram showing the center of mass, leg swing, and upward ground reaction forces at the supporting feet.](https://github.com/user-attachments/assets/7b2d6d0a-adbc-4357-92e5-0accb5d6cef1)
 
-*Fig. 4. Forces during quadruped movement. CoM marks the center of mass. The downward arrow represents the robot's weight, and the upward arrows at the supporting feet show the vertical components of the ground reaction forces. The curved arrows indicate leg swing. For the MIT Cheetah force-control experiments, see [6].*
+*Fig. 4. Forces during quadruped movement. CoM marks the center of mass. The downward arrow represents the robot's weight, and the upward arrows at the supporting feet show the vertical components of the ground reaction forces. The curved arrows indicate leg swing. For the MIT Cheetah force-control experiments, see [6]. Illustration generated with Google Gemini.*
 
 In bounding tests, the researchers reported foot contacts as short as **85 ms** and peak forces above **450 N** [6]. Figure 4 shows why tracking foot position alone would miss part of the behavior. The curved arrows describe where a leg is moving; the arrows at the feet describe how the ground supports the body. A foot can arrive at its planned position and still push too hard or too little during its brief time on the ground.
 

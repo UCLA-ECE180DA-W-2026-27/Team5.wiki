@@ -30,7 +30,8 @@ Figure 1 connects the three elements. Consider what happens if an engineer repla
 
 A fish fin is a membrane supported by slender rays. When a ray moves at its base, its tip does not simply follow the same path. Water pushes against the membrane, and the ray bends under that load. Figure 2 compares a stiffer fin with a more flexible one. The bases are fixed and the blue arrows point in the same direction, but the flexible fin bends farther. That difference matters because the orientation of the fin affects the direction of the force it exchanges with the water [2], [5].
 
-![Two fins on fixed bases under hydrodynamic loading. The stiffer fin on the left shows small deflection, while the flexible fin on the right shows larger deflection.](UPLOAD-FIG-2-HERE)
+![Two fins on fixed bases under hydrodynamic loading. The stiffer fin on the left shows small deflection, while the flexible fin on the right shows larger deflection.](https://github.com/user-attachments/assets/2ad31f58-e564-4c1a-a855-d707af72e390)
+
 
 *Fig. 2. Effect of fin stiffness under comparable hydrodynamic loading. The blue arrows indicate the direction of loading. The stiffer fin on the left bends less than the flexible fin on the right. The drawing illustrates the difference in bending; experimental measurements of fin motion and force are reported in [2], [5].*
 
@@ -44,7 +45,7 @@ A branch rarely meets every toe at the same time. Its diameter and surface shape
 
 Figure 3 compares two ways of carrying a pulling force to a contact surface. On the left, a tendon runs along the bird's foot toward the toes. On the right, a cable passes around a drum and into the robotic gripper. Following the orange paths makes the connection easier to see: the pull begins away from the branch or bar, but its effect appears where the toes close around it.
 
-![A biological bird foot gripping a branch beside a cable-driven robotic gripper holding a bar. Orange lines show the tendon and cable paths.](UPLOAD-FIG-3-HERE)
+![A biological bird foot gripping a branch beside a cable-driven robotic gripper holding a bar. Orange lines show the tendon and cable paths.](https://github.com/user-attachments/assets/857e55ab-71fd-4afe-8a7f-243f66dcedc1)
 
 *Fig. 3. Tendon-driven and cable-driven grasping. On the bird foot, (a) identifies contact with the branch, (b) a tendon at a joint, and (c) the tendon leading toward the rear toe. On the gripper, (d) identifies the spring mechanism, (e) the locking brake, (f) the cable drum and tensioning unit, and (g) a cable-driven toe with contact pads. The gripper is a general schematic, not an exact drawing of the SNAG robot studied in [3].*
 

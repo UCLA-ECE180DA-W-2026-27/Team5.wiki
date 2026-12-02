@@ -1,6 +1,6 @@
 ## 1. Introduction
 
-A bluegill sunfish can produce forward thrust on both halves of a fin stroke, even when the fin reverses direction [1]. Watching only the base of the fin makes this surprising. Watching the whole fin offers a clue: its rays bend, its surface changes shape, and it meets the water at a different angle as the stroke unfolds. The movement at the base tells only part of the story.
+A bluegill sunfish can produce forward thrust on both halves of a pectoral fin stroke, even when the fin reverses direction [1]. Watching only the base of the fin makes this surprising. Watching the whole fin offers a clue: its rays bend, its surface changes shape, and it meets the water at a different angle as the stroke unfolds. The movement at the base tells only part of the story.
 
 Animal movement gives engineers a reason to pay attention to what a robot's body does on its own. Water bends a fin. Landing on a branch helps close a bird-inspired foot. The ground pushes back on a running leg. In each case, the physical response changes what a motor needs to do and what a controller needs to measure.
 
@@ -35,7 +35,7 @@ A fish fin is a membrane supported by slender rays. When a ray moves at its base
 
 *Fig. 2. Effect of fin stiffness under comparable hydrodynamic loading. The blue arrows indicate the direction of loading. The stiffer fin on the left bends less than the flexible fin on the right. The drawing illustrates the difference in bending; experimental measurements of fin motion and force are reported in [2], [5]. Illustration generated with Google Gemini.*
 
-In one experiment, researchers tested **seven fin-stiffness configurations**. They moved the fins at **0.5–2.0 Hz**, varied water speed from **0 to 0.27 m/s**, recorded fin motion in three dimensions, and measured thrust and lift. Stiffer rays generally produced a larger combined force under the tested conditions, but the forward component, *thrust*, and the vertical component, *lift*, did not increase in the same proportion [2], [5].
+Tangorra et al. tested seven fin-stiffness configurations at flapping frequencies of 0.5–2.0 Hz and water speeds of 0–0.27 m/s, recording fin motion in three dimensions and measuring thrust and lift [5]. Stiffer rays generally produced a larger combined force under the tested conditions, but the forward component, *thrust*, and the vertical component, *lift*, did not increase in the same proportion [2], [5].
 
 For a robot trying to swim straight, that distinction matters more than a single number for total force. Extra thrust may help drive the robot forward, while extra lift may move it off course. Comparing the two components at the same stroke and flow speed helps an engineer decide whether to change the fin itself or the command that drives it.
 

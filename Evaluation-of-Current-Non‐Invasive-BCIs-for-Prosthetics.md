@@ -1,5 +1,3 @@
-# Evaluation of Current Non-Invasive BCIs for Prosthetics
-
 ## Introduction
 
 &emsp;In many science fiction and cyberpunk works, prosthetics have become so advanced that people can adopt them nearly instantly, or control additional synthetic limbs as well as the ones they were born with. Real brain-computer interfaces (BCIs) are not yet at that level, but they show promise. They measure brain activity, and a computer translates it into digital or physical commands. Neuralink, a leading brain implant, has had promising human trials, with 21 participants enrolled in trials worldwide by January 2026 [2] and people with paralysis learning to control devices.

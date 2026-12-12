@@ -1,208 +1,146 @@
 # Why Is Sensor Data Noisy, and How Can We Filter It?
 
+*Bingyao Li — Team 5*
+
 ## 1. Introduction
 
-Imagine building a robot that uses a distance sensor to detect nearby obstacles. Even when the robot and the obstacle remain completely still, the sensor might report distances of 19.8 cm, 20.3 cm, 19.6 cm, and 20.5 cm. If the robot reacts to every small change, it may repeatedly stop and move, even though nothing around it has changed.
+Imagine a stationary robot measuring a nearby obstacle. Its distance sensor reports 19.8, 20.3, 19.6, and 20.5 cm even though nothing moves. Reacting to every fluctuation could make the robot repeatedly stop and restart. However, smoothing too aggressively could delay its response when an obstacle actually approaches.
 
-This is a common problem in robotics and embedded systems. Sensors convert physical quantities, such as distance, temperature, acceleration, and sound, into electrical or digital signals. However, these measurements are rarely perfect. Random fluctuations and unwanted interference can make the measured values different from the actual physical quantities.
-
-These unwanted variations are generally referred to as **noise**. Excessive noise can reduce measurement accuracy and cause unstable behavior in systems that depend on sensor readings.
-
-Fortunately, engineers can use signal processing techniques to reduce noise and make sensor measurements more reliable. This article explains where sensor noise comes from, introduces three common filtering methods, and discusses how to choose an appropriate filter for real-time robotic applications.
+Sensors convert physical quantities into electrical or digital measurements, which contain uncertainty and unwanted variations called **noise**. Filtering helps produce more stable measurements, but it also changes how quickly a system detects real events. This article explains common noise sources, how three practical filters work, and how to choose between them. One shared distance example demonstrates both spike rejection and the response to a sudden obstacle.
 
 ## 2. Why Is Sensor Data Noisy?
 
-A simplified mathematical model of a noisy sensor measurement is:
+A useful starting model is
 
-\[
-x[n] = s[n] + v[n]
-\]
+$$
+x[n] = s[n] + v[n],
+$$
 
-where:
+where $x[n]$ is the measurement at sample $n$, $s[n]$ is the desired signal, and $v[n]$ is unwanted noise. This model simplifies reality: sensors can also have fixed offsets, nonlinear errors, and invalid readings.
 
-- \(x[n]\) is the measured sensor value at sample \(n\).
-- \(s[n]\) is the actual signal we want to measure.
-- \(v[n]\) is the unwanted noise added to the measurement.
+**Electronic noise** includes thermal noise caused by random charge-carrier motion [1]. An analog-to-digital converter (ADC) also rounds continuous inputs to discrete levels, introducing quantization error [2]. Moving averages can reduce small fluctuations when successive errors are sufficiently uncorrelated. However, quantization error is not always random, and averaging cannot reliably remove a fixed offset; calibration addresses that problem.
 
-This additive model is useful for understanding many noise problems, although real sensors may also experience bias, nonlinear errors, and other effects.
+**Environmental interference** may come from motors, switching supplies, or optical reflections. Isolated erroneous readings suit a median filter. Repetitive electrical interference requires checking its frequency and reducing the disturbance at its source: grounding, wiring, and power-supply improvements may matter more than smoothing.
 
-Sensor noise can come from several different sources.
-
-### 2.1 Electronic Noise
-
-Electronic components naturally generate noise. One example is *thermal noise*, which results from the random motion of charge carriers inside conductors and electronic devices.
-
-Another example is quantization error. When an analog-to-digital converter (ADC) converts a continuous voltage into a digital number, it must round the input to one of a limited number of discrete values. This introduces a small difference between the original voltage and the digital representation.
-
-These effects exist even when the sensor is operating correctly.
-
-### 2.2 Environmental Interference
-
-The surrounding environment can also affect sensor measurements.
-
-For example, electromagnetic interference from motors, switching power supplies, or nearby electrical equipment may introduce unwanted fluctuations. In a robot, servo motors can create electrical disturbances that affect other components sharing the same power supply.
-
-Environmental conditions can also cause measurement errors. Optical distance sensors may be affected by reflections, surface properties, or strong ambient light.
-
-### 2.3 Mechanical Vibrations
-
-Motion and vibration are particularly important in robotics.
-
-An inertial measurement unit (IMU) measures acceleration and angular velocity. When a robot walks, its motors and mechanical structure may vibrate, introducing high-frequency components into the sensor readings.
-
-Some of these components represent real physical motion, while others may not be relevant to the task. For example, a robot trying to estimate its overall orientation may not need to respond to every small vibration from a moving leg.
-
-Therefore, filtering is not simply about removing all changes in a signal. The goal is to preserve useful information while reducing unwanted variations.
+**Mechanical vibration** affects an inertial measurement unit (IMU), which measures acceleration and angular velocity. A moving average or exponential moving average can suppress rapid vibrations when the desired motion changes more slowly. However, vibration can also be useful physical information. If desired motion and interference occupy the same frequency range, simple smoothing cannot reliably separate them. Filter selection therefore depends on the unwanted pattern and the task, not only on which component produced it.
 
 ## 3. Common Methods for Filtering Sensor Data
 
-Different filters are designed for different types of noise. Three commonly used approaches are moving average filters, exponential moving average filters, and median filters.
-
 ### 3.1 Moving Average Filter
 
-A moving average filter replaces the current measurement with the average of several recent measurements.
-
-For a window containing \(N\) samples, the filter is defined as:
+A causal moving average uses the current measurement and $N-1$ previous measurements:
 
 $$
-y[n] = \frac{1}{N}\sum_{k=0}^{N-1}x[n-k]
+y[n] = \frac{1}{N}\sum_{k=0}^{N-1}x[n-k].
 $$
 
-where \(y[n]\) is the filtered output and \(N\) is the number of samples used.
-
-For example, suppose a distance sensor returns the following measurements:
-
-| Sample | Distance (cm) |
-|---|---:|
-| 1 | 20.1 |
-| 2 | 19.8 |
-| 3 | 20.4 |
-| 4 | 19.9 |
-| 5 | 20.2 |
-
-The average is:
+It is **causal** because it needs no future samples. Positive and negative random errors partly cancel. For zero-mean, uncorrelated errors with equal variance $\sigma^2$, the output-noise variance is
 
 $$
-y=\frac{20.1+19.8+20.4+19.9+20.2}{5}
-=20.08\text{ cm}
+\mathrm{Var}(y_{\mathrm{noise}}) = \frac{N\sigma^2}{N^2} = \frac{\sigma^2}{N}.
 $$
 
-Instead of using one potentially inaccurate measurement, the system uses the average of five readings.
+Thus, noise standard deviation falls to $\sigma/\sqrt{N}$; averaging four samples halves it under these assumptions [3]. Positively correlated errors generally provide less benefit, and a constant measurement bias remains.
 
-**Advantages:** Moving average filters are simple to implement, require little computation, and work well for reducing small, approximately zero-mean random fluctuations.
+The moving average is a **low-pass filter**: it preserves slowly varying components while attenuating many rapid variations. Rapid oscillations tend to cancel within a window, while slowly changing values reinforce each other. Its frequency rejection is uneven, so it is not a precise way to isolate arbitrary interference.
 
-**Limitations:** Larger averaging windows create smoother results but also introduce delay. If an obstacle suddenly appears, the filtered distance may take several samples to reflect the change.
+Smoothing also blends old and new signal values. At sampling frequency $f_s$, its group delay is [4]
+
+$$
+\tau_g = \frac{N-1}{2f_s}.
+$$
+
+For $N=5$ and $f_s=10\ \mathrm{Hz}$, this is $0.2\ \mathrm{s}$. For this linear-phase filter, group delay describes its signal delay; an obstacle threshold can be crossed at a different time, as Section 5 demonstrates. A running sum makes each update inexpensive, although the filter still stores a window of samples.
 
 ### 3.2 Exponential Moving Average Filter
 
-An exponential moving average (EMA) filter is another popular choice for embedded systems.
-
-Unlike a simple moving average, which stores or processes multiple previous samples, an EMA filter updates its output using only the latest measurement and the previous filtered value:
+An exponential moving average (EMA) combines the latest measurement with the previous output:
 
 $$
-y[n]=\alpha x[n]+(1-\alpha)y[n-1]
+y[n] = \alpha x[n] + (1-\alpha)y[n-1], \qquad 0 < \alpha \leq 1.
 $$
 
-where \(0<\alpha\leq1\) controls how strongly the filter responds to new measurements.
+Repeated substitution shows that older samples receive weights $\alpha$, $\alpha(1-\alpha)$, $\alpha(1-\alpha)^2$, and so on, apart from the decaying initialization term. This exponentially decreasing memory makes the EMA a first-order low-pass filter requiring only one stored output [5].
 
-A larger value of \(\alpha\) gives more weight to the newest measurement, producing a faster response but less smoothing. A smaller value produces smoother output but reacts more slowly to changes.
-
-For example, if the previous filtered distance is 20 cm, the new measurement is 24 cm, and \(\alpha=0.2\), then:
+A larger $\alpha$ responds faster but smooths less. A smaller value suppresses rapid fluctuations more strongly and takes longer to settle. For example, with $\alpha=0.2$, a new reading of 24 cm and previous output of 20 cm produce
 
 $$
-y[n]=0.2(24)+0.8(20)=20.8\text{ cm}
+y[n] = 0.2(24) + 0.8(20) = 20.8\ \mathrm{cm}.
 $$
 
-Instead of immediately jumping from 20 cm to 24 cm, the filtered measurement increases gradually.
+For a constant new input, the remaining error is multiplied by $1-\alpha$ each update. Its exponential time constant is therefore
 
-**Advantages:** The EMA filter requires very little memory and is easy to implement on microcontrollers such as the ESP32.
+$$
+\tau = -\frac{1}{f_s\ln(1-\alpha)}, \qquad 0<\alpha<1.
+$$
 
-**Limitations:** Like other low-pass filters, it can delay the detection of sudden changes. The parameter \(\alpha\) must be selected based on the sensor's sampling rate and the required system response time.
+At 10 Hz and $\alpha=0.2$, $\tau\approx0.45\ \mathrm{s}$: after roughly this time, about 37% of the initial step error remains. This is a settling measure, not a fixed detection delay. At $\alpha=1$, the output simply equals the measurement.
 
 ### 3.3 Median Filter
 
-A median filter is especially useful when sensor data occasionally contains large, isolated errors, sometimes called *outliers* or *spikes*.
-
-Instead of averaging measurements, the median filter sorts a group of samples and selects the middle value.
-
-Consider these distance measurements:
+A median filter sorts an odd-sized window and selects its middle value [6]. Consider the five readings used at the spike in Section 4:
 
 $$
-[20.1,\ 20.2,\ 85.0,\ 19.9,\ 20.0]
+[20.0,\ 20.3,\ 19.8,\ 20.1,\ 85.0]\ \mathrm{cm}.
 $$
 
-Most readings are close to 20 cm, but one measurement is 85 cm.
+Their mean is 33.04 cm, but their median is 20.1 cm. The median depends on rank rather than the magnitude of an extreme value, so one isolated spike cannot dominate a five-sample window.
 
-The average is:
+However, a real short event may also disappear if it occupies too few samples [4]. For a clean two-level step, the output changes once the new level occupies a majority of the window. Unlike the moving average and EMA, the median is nonlinear; it does not have their conventional linear-filter frequency response or a universal group delay. Small windows are practical, but sorting generally costs more than an EMA update.
 
-$$
-\frac{20.1+20.2+85.0+19.9+20.0}{5}
-=33.04\text{ cm}
-$$
+## 4. Comparing the Filters on the Same Data
 
-This result is far from the typical measurements.
+Table 1 summarizes how each method connects to a measurement problem.
 
-However, sorting the values gives:
+**Table 1. Practical filter choices and their limitations.**
 
-$$
-[19.9,\ 20.0,\ 20.1,\ 20.2,\ 85.0]
-$$
+| Filter | Useful situation | Main compromise |
+|---|---|---|
+| Moving average | Small, approximately uncorrelated fluctuations; a fixed averaging window is convenient | Stores recent samples; spreads a spike across the window and blends real transitions |
+| EMA | Continuous microcontroller monitoring with limited memory | One state value; spike effects decay gradually, and tuning depends on sampling rate |
+| Median | Occasional isolated outliers among otherwise consistent readings | Resists extreme magnitudes; can suppress genuine brief events and requires a majority to follow a step |
 
-The median is 20.1 cm, which is much more representative of the surrounding readings.
+For a direct comparison, use 45 synthetic samples at 10 Hz. The true distance is 20 cm until sample 25, then drops to 10 cm. Before the step, deliberately constructed small fluctuations surround 20 cm; sample 10 is an 85 cm error. These are illustrative data, not hardware measurements or a statistical noise experiment.
 
-**Advantages:** Median filters are effective at rejecting isolated spikes without allowing their magnitude to dominate the output.
+With indices starting at 0, the first 25 measurements, in centimeters, are: 20.1, 19.8, 20.4, 19.9, 20.2, 19.7, 20.0, 20.3, 19.8, 20.1, 85.0, 19.9, 20.0, 19.8, 20.3, 19.7, 20.1, 20.2, 19.9, 20.0, 20.2, 19.8, 20.1, 19.9, 20.0. The remaining 20 measurements are all 10.0 cm.
 
-**Limitations:** A median filter may remove short but legitimate events, and larger windows can introduce delay. It is also not necessarily the best choice for continuous, small-amplitude random noise.
+All filters process exactly this sequence. Both windowed filters use the latest five samples, and the EMA uses $\alpha=0.2$. Initialize pre-record samples to 20 cm and the EMA state to 20 cm. Figure 1 and Table 2 show the resulting outputs.
 
-## 4. Comparing Filtering Methods
+![Sensor filter comparison](https://github.com/user-attachments/assets/a7acb2dd-09aa-476d-b28a-7fd22fe6c9f8)
 
-The best filtering method depends on the characteristics of the noise and the requirements of the application.
 
-| Filter | Main strength | Main limitation | Typical application |
-|---|---|---|---|
-| Moving Average | Simple reduction of random fluctuations | Introduces delay | Temperature and slowly varying measurements |
-| Exponential Moving Average | Low memory usage and adjustable smoothing | Can respond slowly to sudden changes | Continuous microcontroller sensor monitoring |
-| Median | Rejects isolated spikes | Can remove brief real events | Distance sensors with occasional invalid readings |
+**Fig. 1.** Three views of one synthetic record, sampled at 10 Hz: (a) stationary fluctuations, (b) the 85 cm outlier at 1.0 s, and (c) the true distance decrease at 2.5 s. All filters are causal; the moving average and median use $N=5$, and the EMA uses $\alpha=0.2$. Outputs are held until the next sample. The dashed horizontal line in (c) is an illustrative 12 cm decision threshold. The panels use different vertical scales. Figure and data were generated for this article.
 
-Figure 1 compares simulated noisy distance measurements with two filtering approaches.
-<img width="1000" height="500" alt="image" src="https://github.com/user-attachments/assets/547c86f0-3b6b-4451-afb7-b6a6325c7ce7" />
+**Table 2. Selected samples from the same record. Distances are in centimeters, rounded to two decimal places.**
 
-*Fig. 1. Illustrative simulation of a distance signal containing random noise and occasional spikes. A moving average reduces small fluctuations, while a median filter helps reject isolated outliers. The two examples use different window configurations, so the figure demonstrates their behavior rather than a controlled performance ranking.*
+| Sample $n$ | Time (s) | Raw | Moving average | EMA | Median |
+|---:|---:|---:|---:|---:|---:|
+| 9 | 0.9 | 20.10 | 19.98 | 20.02 | 20.00 |
+| 10 | 1.0 | 85.00 | 33.04 | 33.02 | 20.10 |
+| 14 | 1.4 | 20.30 | 33.00 | 25.35 | 20.00 |
+| 24 | 2.4 | 20.00 | 20.00 | 20.57 | 20.00 |
+| 25 | 2.5 | 10.00 | 17.96 | 18.45 | 19.90 |
+| 27 | 2.7 | 10.00 | 13.98 | 15.41 | 10.00 |
+| 28 | 2.8 | 10.00 | 12.00 | 14.33 | 10.00 |
+| 32 | 3.2 | 10.00 | 10.00 | 11.77 | 10.00 |
 
-The figure highlights an important principle: **no single filter is best for every sensor or application**. Filter selection must consider both the type of unwanted noise and the information the system needs to preserve.
+The spike raises the moving average for five outputs, while the EMA retains a decaying contribution. The median stays near 20 cm. At the real step, that same majority rule makes the median wait for three close readings. These settings illustrate different behaviors; they are not tuned for equal noise reduction and do not establish a universal ranking.
 
 ## 5. The Trade-Off Between Noise Reduction and Response Time
 
-Filtering can improve the stability of sensor measurements, but stronger filtering does not always produce a better system.
+Suppose a demonstration controller flags an obstacle when its input is $\leq12\ \mathrm{cm}$. In Fig. 1(c), the raw input crosses at sample 25, the median at 27, the moving average at 28, and the EMA at 32. Relative to the first changed measurement, their additional delays are 0, 0.2, 0.3, and 0.7 s, respectively. These times exclude sensor acquisition, computation, and actuation.
 
-A filter that averages more samples generally produces a smoother signal. However, it may also delay the detection of important events.
+The moving average's 0.3 s threshold delay differs from its 0.2 s group delay because threshold crossing depends on the step size and decision threshold. The EMA's time constant likewise does not equal its threshold delay.
 
-Suppose a robot uses a distance sensor to avoid falling off a table. If the robot approaches an edge, the distance measurement may change suddenly. An excessively slow filter could delay the response until the robot is already too close to the edge.
-
-This creates a trade-off between two engineering goals:
-
-- **Noise reduction:** Preventing random measurement variations from causing unnecessary actions.
-- **Responsiveness:** Detecting meaningful changes quickly enough for the system to react safely.
-
-Another important factor is the sensor's sampling frequency. A sensor that provides 100 measurements per second can collect ten samples in 0.1 seconds. A sensor that provides only ten measurements per second requires one full second to collect the same number.
-
-Therefore, the same filter window can behave very differently depending on the sampling rate.
-
-For safety-critical decisions, engineers should also consider how to handle invalid readings, sensor failures, and sudden hazards rather than relying only on heavily smoothed measurements.
+Sampling rate matters: the same five-sample moving average has a 0.02 s group delay at 100 Hz, compared with 0.2 s at 10 Hz. Choose parameters from the acceptable response time, then test noise rejection. A smooth trace alone does not demonstrate a suitable obstacle detector.
 
 ## 6. Practical Example: Filtering Distance Measurements on a Robot
 
-Consider a small autonomous robot equipped with a time-of-flight (ToF) distance sensor.
-
-The sensor continuously measures the distance to nearby objects. However, reflections, changes in surface properties, and measurement uncertainty may occasionally produce unstable readings.
-
-One possible solution is to use an exponential moving average to smooth the measurements before they are passed to the robot's behavior-control system.
-
-A simple Arduino-style implementation is:
+A robot with a time-of-flight (ToF) distance sensor could apply the following Arduino-style EMA after validating each reading:
 
 ```cpp
-float alpha = 0.2;
-float filteredDistance = 0.0;
+const float alpha = 0.2f;
+float filteredDistance = 0.0f;
 bool initialized = false;
 
 void updateDistance(float newDistance) {
@@ -210,43 +148,30 @@ void updateDistance(float newDistance) {
         filteredDistance = newDistance;
         initialized = true;
     } else {
-        filteredDistance =
-            alpha * newDistance +
-            (1.0 - alpha) * filteredDistance;
+        filteredDistance +=
+            alpha * (newDistance - filteredDistance);
     }
 }
 ```
 
-This function assumes that `newDistance` is a valid measurement and that the sensor is sampled at a reasonably consistent interval.
+This original example initializes from the first valid reading; the simulation instead starts at the known 20 cm baseline. With approximately constant sampling intervals, both implement the same recurrence. Reject nonfinite values and sensor-reported failures before updating, and track how long the last valid measurement has been held. A stale output must not silently appear current.
 
-The first measurement initializes the filter. Each subsequent measurement updates the previous output.
-
-The filtered result can then be used by the robot's navigation or behavior logic. For example, a robot could slow down when the measured distance approaches an obstacle threshold.
-
-However, this basic implementation should not be treated as a complete safety system. Invalid measurements must be checked, and sudden dangerous conditions may require immediate action instead of waiting for the filtered signal to respond.
-
-A more complete implementation could also apply a median filter to remove occasional spikes before using an EMA for smoother continuous measurements.
-
-When testing the filter, engineers should compare the raw and filtered signals under both stationary and moving conditions. They should also measure how quickly the system responds when an obstacle suddenly appears.
+Log timestamps, raw readings, and filtered outputs together, then test stationary operation, isolated errors, and sustained distance changes on the actual robot. Figure 1 shows why the EMA cannot remove a large spike immediately. A median followed by an EMA is another option, but their combined response must be measured. Brief close-obstacle readings also need evaluation before choosing a rejection rule.
 
 ## 7. Conclusion
 
-Sensor noise is an unavoidable part of real-world electronic and robotic systems. It can originate from electronic components, environmental interference, mechanical vibrations, and measurement limitations.
-
-Signal processing provides several practical ways to reduce these unwanted variations. Moving average filters are simple and effective for small random fluctuations. Exponential moving average filters offer adjustable smoothing with low memory requirements. Median filters are particularly useful for rejecting occasional extreme measurements.
-
-However, filtering introduces an important engineering trade-off. A smoother signal may be easier to interpret, but excessive filtering can hide meaningful changes or delay the system's response.
-
-For robotic systems, the objective is not to make sensor readings look perfectly smooth. It is to produce measurements that are reliable enough for decision-making while preserving the speed and information necessary for safe operation.
+Moving averages reduce uncorrelated fluctuations through cancellation, EMAs provide adjustable smoothing with little memory, and medians reject isolated extremes through ranking. Each mechanism can also suppress or delay useful information. Match the filter to the observed error pattern, sampling rate, and required response, and compare raw and filtered measurements during real changes as well as stationary tests.
 
 ## References
 
-[1] Analog Devices, "Managing Noise in the Signal Chain, Part 1: Annoying Semiconductor Noise, Preventable or Inescapable?" 2014. https://www.analog.com/en/resources/technical-articles/managing-noise-in-the-signal-chain-part-1-annoying-semiconductor-noise-preventable-or-inescapable.html
+[1] Analog Devices, “Managing Noise in the Signal Chain, Part 1: Annoying Semiconductor Noise, Preventable or Inescapable?,” Aug. 7, 2014. [Online]. Available: https://www.analog.com/en/resources/technical-articles/managing-noise-in-the-signal-chain-part-1-annoying-semiconductor-noise-preventable-or-inescapable.html
 
-[2] Analog Devices, "Managing Noise in the Signal Chain, Part 2: Noise and Distortion in Data Converters," 2014. https://www.analog.com/en/resources/technical-articles/2022/07/16/11/45/managing-noise-in-the-signal-chain-part-2-noise-and-distortion-in-data-converters.html
+[2] Analog Devices, “Managing Noise in the Signal Chain, Part 2: Noise and Distortion in Data Converters,” Aug. 7, 2014. [Online]. Available: https://www.analog.com/en/resources/technical-articles/2022/07/16/11/45/managing-noise-in-the-signal-chain-part-2-noise-and-distortion-in-data-converters.html
 
-[3] SciPy, "Signal Processing Tutorial," *SciPy Documentation*. https://docs.scipy.org/doc/scipy/tutorial/signal.html
+[3] S. W. Smith, “Noise Reduction vs. Step Response,” in *The Scientist and Engineer's Guide to Digital Signal Processing*, ch. 15. California Technical Publishing, 1997. [Online]. Available: https://www.dspguide.com/ch15/2.htm
 
-[4] IEEE Robotics and Automation Society, "Sensors and Sensing," *RAS University*. https://www.ieee-ras.org/ras-university/?ras_page=docs%2Fchap2_sensing%2Fsensors-and-sensing
+[4] MathWorks, “Signal Smoothing,” *Signal Processing Toolbox Documentation*. [Online]. Available: https://www.mathworks.com/help/signal/ug/signal-smoothing.html. [Accessed: Dec. 11, 2026].
 
-[5] National Instruments, "NI-9252 Filtering," *NI-9252 Getting Started*. https://www.ni.com/docs/en-US/bundle/ni-9252-getting-started/page/overview.html
+[5] S. W. Smith, “Single Pole Recursive Filters,” in *The Scientist and Engineer's Guide to Digital Signal Processing*, ch. 19. California Technical Publishing, 1997. [Online]. Available: https://www.dspguide.com/ch19/2.htm
+
+[6] SciPy Community, “Signal Processing,” *SciPy User Guide*, sec. “Median Filter.” [Online]. Available: https://docs.scipy.org/doc/scipy/tutorial/signal.html#median-filter. [Accessed: Dec. 11, 2026].
